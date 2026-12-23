@@ -20,8 +20,7 @@ git clone https://github.com/YoshitakaMo/localcolabfold.git
 cd localcolabfold
 pixi install && pixi run setup
 export PATH="/path/to/localcolabfold/.pixi/envs/default/bin:$PATH"
-colabfold_batch protein_sequence.fasta output_folder/ --templates --num-recycle 12 --num-seeds 4 --amber --num-relax 5 --use-gpu-relax
-    </code></pre>
+colabfold_batch protein_sequence.fasta output_folder/ --templates --num-recycle 12 --num-seeds 4 --amber --num-relax 5 --use-gpu-relax</code></pre>
     Alternatively you can download the protein of interest from a crystal structure, excluding any other molecules, in Bash then in Python:
     <pre><code>wget -q https://files.rcsb.org/download/<PDB>.pdb
 <n></n>
@@ -35,13 +34,11 @@ fixer.replaceNonstandardResidues()
 fixer.findMissingAtoms()
 fixer.addMissingAtoms()
 with open('<PDB>-clean.pdb', 'w') as f:
-    PDBFile.writeFile(fixer.topology, fixer.positions, f, keepIds = True)
-    </code></pre>
+    PDBFile.writeFile(fixer.topology, fixer.positions, f, keepIds = True)</code></pre>
     Lastly, protonating at the pH you're interested in using propka:
     <pre><code>import os
 import sys
-os.system("pdb2pqr --ff=AMBER --titration-state-method=propka --with-ph=7.0 <PDB>-clean.pdb --ffout=AMBER <PDB>_pH7.pdb")
-    </code></pre>
+os.system("pdb2pqr --ff=AMBER --titration-state-method=propka --with-ph=7.0 <PDB>-clean.pdb --ffout=AMBER <PDB>_pH7.pdb")</code></pre>
   <p><h3 id="header-3">Preparing Ligands</h3><p>
   <p><h3 id="header-3">References for Further Reading</h3></p>
 Eastman P, Galvelis R, Peláez RP, Abreu CRA, Farr SE, Gallicchio E, Gorenko A, Henry MM, Hu F, Huang J, Krämer A, Michel J, Mitchell JA, Pande VS, Rodrigues JP, Rodriguez-Guerra J, Simmonett AC, Singh S, Swails J, Turner P, Wang Y, Zhang I, Chodera JD, De Fabritiis G, Markland TE. OpenMM 8: Molecular Dynamics Simulation with Machine Learning Potentials. <i>J Phys Chem B. 2024</i> Jan 11;128(1):109-116. doi: 10.1021/acs.jpcb.3c06662.
