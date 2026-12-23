@@ -40,6 +40,24 @@ with open('code-clean.pdb', 'w') as f:
 import sys
 os.system("pdb2pqr --ff=AMBER --titration-state-method=propka --with-ph=7.0 protein-clean.pdb --ffout=AMBER protein_pH7.pdb")</code></pre>
   <p><h3 id="header-3">Preparing Ligands</h3><p>
-    For ligands, you have many options. Common ligands can be found on <a href="https://www.rcsb.org/">PDB</a>. Carbohydrates can be retrieved from <a href="https://glycam.org/">GLYCAM-Web</a>. For small molecules, if you know their SMILES (can be found on <a href="https://pubchem.ncbi.nlm.nih.gov/">PubChem</a>), you can create 3D coordinates and energy minimize to get a reasonable conformer using RDKit. 
+    For ligands, you have many options. Common ligands can be found on <a href="https://www.rcsb.org/">PDB</a>. Carbohydrates can be retrieved from <a href="https://glycam.org/">GLYCAM-Web</a>. For small molecules, if you know their SMILES (can be found on <a href="https://pubchem.ncbi.nlm.nih.gov/">PubChem</a>), you can protonate, create 3D coordinates, and energy minimize to get a reasonable starting 3D conformation using Dimorphite_DL and RDKit in Python:
+    <pre><code>from dimorphite_dl import protonate_smiles
+smi = "SMILES here"
+protonated_smiles = protonate_smiles(smi, ph_min=7.4, ph_max=7.4)
+print(protonated_smiles)
+
+from rdkit import Chem
+from rdkit.Chem import AllChem
+
+#load the smiles and add nonpolar hydrogens
+#load in the SMILES string output from dimorphite_dl
+smi = "SMILES of top protonated form above"
+molec = Chem.AddHs(Chem.MolFromSmiles(smi))
+
+params = AllChem.ETKDGv3()
+params.randomSeed = 13
+status = AllChem.EmbedMolecule(molec, params)
+AllChem.MMFFOptimizeMolecule(molec, maxIters=5000)
+Chem.MolToMolFile(molec, "NADP.sdf")</code></pre>
   <p><h3 id="header-3">References for Further Reading</h3></p>
 Eastman P, Galvelis R, Peláez RP, Abreu CRA, Farr SE, Gallicchio E, Gorenko A, Henry MM, Hu F, Huang J, Krämer A, Michel J, Mitchell JA, Pande VS, Rodrigues JP, Rodriguez-Guerra J, Simmonett AC, Singh S, Swails J, Turner P, Wang Y, Zhang I, Chodera JD, De Fabritiis G, Markland TE. OpenMM 8: Molecular Dynamics Simulation with Machine Learning Potentials. <i>J Phys Chem B. 2024</i> Jan 11;128(1):109-116. doi: 10.1021/acs.jpcb.3c06662.
