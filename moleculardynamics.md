@@ -7,14 +7,14 @@ title: MD, or How to Simulate Molecular Trajectories
   <i>J Phys Chem B.</i> 2024 Jan 11;128(1):109-116. doi: 10.1021/acs.jpcb.3c06662.
   <p><h3 id="header-3">Installing OpenMM</h3><p>
     I recommend using Conda to create an environment for OpenMM. Dependencies and version mismatches can be tricky. There are several ways to install Conda, but I usually use <a href="https://conda-forge.org/download/">Miniforge</a>. Then, to make an environment using Conda, in Bash:
-    <pre><code>conda create -n openmm -c conda-forge python openmm jupyterlab ipykernel parmed pdb2pqr</code></pre>
+    <pre><code>conda create -n openmm -c conda-forge python openmm jupyterlab ipykernel parmed pdbfixer pdb2pqr</code></pre>
     Then, to test whether OpenMM works and print the version, also in Bash:
     <pre><code>python -m openmm.testInstallation</code></pre>
     To check your GPU:
     <pre><code>nvidia-smi</code></pre> or <pre><code>amd-smi</code></pre>
     If OpenMM cannot connect to your GPU, you may have to update CUDA (or ROCm) or update GPU drivers.
   <p><h3 id="header-3">Preparing Proteins</h3><p>
-    Many options exist, for example, using AlphaFold2 via <a href="https://github.com/sokrypton/ColabFold">ColabFold</a> or even installing it locally with pixi:
+    Many options exist, for example, using AlphaFold2 via <a href="https://github.com/sokrypton/ColabFold">ColabFold</a> or even installing it locally with pixi with Bash:
     <pre><code>
 curl -fsSL https://pixi.sh/install.sh | sh
 git clone https://github.com/YoshitakaMo/localcolabfold.git
@@ -22,6 +22,28 @@ cd localcolabfold
 pixi install && pixi run setup
 export PATH="/path/to/localcolabfold/.pixi/envs/default/bin:$PATH"
 colabfold_batch protein_sequence.fasta output_folder/ --templates --num-recycle 12 --num-seeds 4 --amber --num-relax 5 --use-gpu-relax
+    </code></pre>
+    Alternatively you can download the protein of interest from a crystal structure, excluding any other molecules, in Bash then in Python:
+    <pre><code>
+wget -q https://files.rcsb.org/download/<PDB>.pdb
+  
+from pdbfixer import PDBFixer
+from openmm.app import PDBFile
+fixer = PDBFixer(filename='<PDB>.pdb')
+fixer.removeHeterogens(keepWater=False)
+fixer.findMissingResidues()
+fixer.findNonstandardResidues()
+fixer.replaceNonstandardResidues()
+fixer.findMissingAtoms()
+fixer.addMissingAtoms()
+with open('<PDB>-clean.pdb', 'w') as f:
+    PDBFile.writeFile(fixer.topology, fixer.positions, f, keepIds = True)
+    </code></pre>
+    Lastly, protonating at the pH you're interested in using propka:
+    <pre><code>
+import os
+import sys
+os.system("pdb2pqr --ff=AMBER --titration-state-method=propka --with-ph=7.0 <PDB>-clean.pdb --ffout=AMBER <PDB>_pH7.pdb")
     </code></pre>
   <p><h3 id="header-3">Preparing Ligands</h3><p>
   <p><h3 id="header-3">References for Further Reading</h3></p>
