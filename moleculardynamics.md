@@ -15,8 +15,7 @@ title: MD, or How to Simulate Molecular Trajectories
     If OpenMM cannot connect to your GPU, you may have to update CUDA (or ROCm) or update GPU drivers.
   <p><h3 id="header-3">Preparing Proteins</h3><p>
     Many options exist, for example, using AlphaFold2 via <a href="https://github.com/sokrypton/ColabFold">ColabFold</a> or even installing it locally with pixi with Bash:
-    <pre><code>
-curl -fsSL https://pixi.sh/install.sh | sh
+    <pre><code>curl -fsSL https://pixi.sh/install.sh | sh
 git clone https://github.com/YoshitakaMo/localcolabfold.git
 cd localcolabfold
 pixi install && pixi run setup
@@ -24,9 +23,8 @@ export PATH="/path/to/localcolabfold/.pixi/envs/default/bin:$PATH"
 colabfold_batch protein_sequence.fasta output_folder/ --templates --num-recycle 12 --num-seeds 4 --amber --num-relax 5 --use-gpu-relax
     </code></pre>
     Alternatively you can download the protein of interest from a crystal structure, excluding any other molecules, in Bash then in Python:
-    <pre><code>
-wget -q https://files.rcsb.org/download/<PDB>.pdb
-  
+    <pre><code>wget -q https://files.rcsb.org/download/<PDB>.pdb
+<n></n>
 from pdbfixer import PDBFixer
 from openmm.app import PDBFile
 fixer = PDBFixer(filename='<PDB>.pdb')
@@ -40,8 +38,7 @@ with open('<PDB>-clean.pdb', 'w') as f:
     PDBFile.writeFile(fixer.topology, fixer.positions, f, keepIds = True)
     </code></pre>
     Lastly, protonating at the pH you're interested in using propka:
-    <pre><code>
-import os
+    <pre><code>import os
 import sys
 os.system("pdb2pqr --ff=AMBER --titration-state-method=propka --with-ph=7.0 <PDB>-clean.pdb --ffout=AMBER <PDB>_pH7.pdb")
     </code></pre>
