@@ -15,12 +15,13 @@ title: MD, or How to Simulate Molecular Trajectories
     If OpenMM cannot connect to your GPU, you may have to update CUDA (or ROCm) or update GPU drivers.
   <p><h3 id="header-3">Preparing Proteins</h3><p>
     Many options exist, for example, using AlphaFold2 via <a href="https://github.com/sokrypton/ColabFold">ColabFold</a> or even installing it locally with pixi:
-    <pre><code>curl -fsSL https://pixi.sh/install.sh | sh
-    git clone https://github.com/YoshitakaMo/localcolabfold.git
+    <pre><code>
+curl -fsSL https://pixi.sh/install.sh | sh
+git clone https://github.com/YoshitakaMo/localcolabfold.git
 cd localcolabfold
 pixi install && pixi run setup
-      export PATH="/path/to/localcolabfold/.pixi/envs/default/bin:$PATH"
-      colabfold_batch protein_sequence.fasta output_folder/ --templates --num-recycle 12 --num-seeds 4 --amber --num-relax 5 --use-gpu-relax
+export PATH="/path/to/localcolabfold/.pixi/envs/default/bin:$PATH"
+colabfold_batch protein_sequence.fasta output_folder/ --templates --num-recycle 12 --num-seeds 4 --amber --num-relax 5 --use-gpu-relax
     </code></pre>
   <p><h3 id="header-3">Preparing Ligands</h3><p>
   <p><h3 id="header-3">References for Further Reading</h3></p>
