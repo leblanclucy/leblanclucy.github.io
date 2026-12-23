@@ -49,8 +49,6 @@ print(protonated_smiles)
 from rdkit import Chem
 from rdkit.Chem import AllChem
 
-#load the smiles and add nonpolar hydrogens
-#load in the SMILES string output from dimorphite_dl
 smi = "SMILES of top protonated form above"
 molec = Chem.AddHs(Chem.MolFromSmiles(smi))
 
@@ -59,5 +57,10 @@ params.randomSeed = 13
 status = AllChem.EmbedMolecule(molec, params)
 AllChem.MMFFOptimizeMolecule(molec, maxIters=5000)
 Chem.MolToMolFile(molec, "NADP.sdf")</code></pre>
+  If you use an organic small molecule as a ligand (and it doesn't fall under the included <a href="https://ambermd.org/AmberModels.php">AMBER forcefields</a> which cover protein, DNA, RNA, carbohydrates etc), you need to parametrize it manually, and the easiest way I found was using GAFF. This goes in the OpenMM build file. It makes a cache .json file so that you don't have to regenerate the force field for each ligand every time you run a new replicate:
+    <pre><code>import openmmforcefields
+  from openmmforcefields.generators import GAFFTemplateGenerator
+  gaff_generator = GAFFTemplateGenerator(molecules=[a_lig1, b_lig1, a_lig2], forcefield="gaff-2.2.20", cache="ligands_lig1-zinc.json")
+  forcefield.registerTemplateGenerator(gaff_generator.generator)</code></pre>
   <p><h3 id="header-3">References for Further Reading</h3></p>
 Eastman P, Galvelis R, Peláez RP, Abreu CRA, Farr SE, Gallicchio E, Gorenko A, Henry MM, Hu F, Huang J, Krämer A, Michel J, Mitchell JA, Pande VS, Rodrigues JP, Rodriguez-Guerra J, Simmonett AC, Singh S, Swails J, Turner P, Wang Y, Zhang I, Chodera JD, De Fabritiis G, Markland TE. OpenMM 8: Molecular Dynamics Simulation with Machine Learning Potentials. <i>J Phys Chem B. 2024</i> Jan 11;128(1):109-116. doi: 10.1021/acs.jpcb.3c06662.
